@@ -1,0 +1,12 @@
+/node_modules/
+/dist/
+/target/
+/.tools/
+/.test-data/
+/artifacts/
+/offline-intros/
+/src-tauri/gen/
+*.log
+*.bik
+*.bk2
+.env*

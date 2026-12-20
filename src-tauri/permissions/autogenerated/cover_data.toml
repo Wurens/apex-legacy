@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cover-data"
+description = "Enables the cover_data command without any pre-configured scope."
+commands.allow = ["cover_data"]
+
+[[permission]]
+identifier = "deny-cover-data"
+description = "Denies the cover_data command without any pre-configured scope."
+commands.deny = ["cover_data"]

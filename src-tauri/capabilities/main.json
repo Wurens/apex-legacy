@@ -1,0 +1,29 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Local application only; no frontend filesystem or shell plugins.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "allow-snapshot",
+    "allow-detect-games",
+    "allow-select-detected",
+    "allow-choose-game",
+    "allow-import-intro",
+    "allow-import-catalog",
+    "allow-prepare-season",
+    "allow-download-season",
+    "allow-open-catalog-link",
+    "allow-install-intro",
+    "allow-restore-backup",
+    "allow-verify-backup",
+    "allow-remove-intro",
+    "allow-choose-cover",
+    "allow-cover-data",
+    "allow-save-preferences",
+    "allow-choose-storage",
+    "allow-recover",
+    "allow-launch",
+    "allow-read-log"
+  ]
+}

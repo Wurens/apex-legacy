@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-choose-cover"
+description = "Enables the choose_cover command without any pre-configured scope."
+commands.allow = ["choose_cover"]
+
+[[permission]]
+identifier = "deny-choose-cover"
+description = "Denies the choose_cover command without any pre-configured scope."
+commands.deny = ["choose_cover"]

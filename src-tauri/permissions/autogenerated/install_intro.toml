@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-install-intro"
+description = "Enables the install_intro command without any pre-configured scope."
+commands.allow = ["install_intro"]
+
+[[permission]]
+identifier = "deny-install-intro"
+description = "Denies the install_intro command without any pre-configured scope."
+commands.deny = ["install_intro"]

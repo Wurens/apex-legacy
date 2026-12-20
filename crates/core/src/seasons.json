@@ -1,0 +1,356 @@
+[
+  {
+    "name": "Preseason",
+    "season": 0,
+    "variants": []
+  },
+  {
+    "name": "Wild Frontier",
+    "season": 1,
+    "variants": []
+  },
+  {
+    "name": "Battle Charge",
+    "season": 2,
+    "variants": []
+  },
+  {
+    "name": "Meltdown",
+    "season": 3,
+    "variants": [
+      {
+        "file": "respawn_03.bik",
+        "sha256": "251171793d37422f5bf6b007f103661c726d22498423454322e4b345dd2c3448",
+        "size": 6661820,
+        "video": "NkpmowfgyjE"
+      }
+    ]
+  },
+  {
+    "name": "Assimilation",
+    "season": 4,
+    "variants": []
+  },
+  {
+    "name": "Fortune's Favor",
+    "season": 5,
+    "variants": []
+  },
+  {
+    "name": "Boosted",
+    "season": 6,
+    "variants": []
+  },
+  {
+    "name": "Ascension",
+    "season": 7,
+    "variants": [
+      {
+        "file": "respawn_07.bik",
+        "sha256": "731c6ea431fcb769d5ddf97792ec8681695223cd5e95cec12d3d292b82b62525",
+        "size": 8652248,
+        "video": "J7ZwKiQ57kA"
+      }
+    ]
+  },
+  {
+    "name": "Mayhem",
+    "season": 8,
+    "variants": [
+      {
+        "file": "respawn_08.bik",
+        "sha256": "861711274778d5ea06d38f9808ba7f4ba21803f4c2e22d889ed17f97e2846181",
+        "size": 7515356,
+        "video": "X4H-0_mwOXU"
+      },
+      {
+        "file": "respawn_08pb.bik",
+        "sha256": "12205368ad9464fa5005627869d3f11ac5b697a27e23189cc8f793cbbc23ae01",
+        "size": 9884732,
+        "video": "kzdyhsVkLNo"
+      }
+    ]
+  },
+  {
+    "name": "Legacy",
+    "season": 9,
+    "variants": [
+      {
+        "file": "respawn_09.bik",
+        "sha256": "ecc2b57aeba8ca7e3e782d931f90b5c284955948de05019fddf1aede6f94fa48",
+        "size": 4518672,
+        "video": "ur-BoR3NtrA"
+      },
+      {
+        "file": "respawn_09pb.bik",
+        "sha256": "847cb04650c6928aa4bfdb3775ebfbd5165060c8744341cfa058f9f115eda873",
+        "size": 6237416,
+        "video": "hl1wLRoPCxM"
+      }
+    ]
+  },
+  {
+    "name": "Emergence",
+    "season": 10,
+    "variants": [
+      {
+        "file": "respawn_10.bik",
+        "sha256": "d32fc7db88782815f71b2a579653707ffe674acc1858340069071af00091b53e",
+        "size": 21781508,
+        "video": "NuFGmg0tnsc"
+      }
+    ]
+  },
+  {
+    "name": "Escape",
+    "season": 11,
+    "variants": [
+      {
+        "file": "respawn_11.bik",
+        "sha256": "87a75e14b52e4787d198d8f1ad125360fc944a07182157d3f210c3ce22d2fc4a",
+        "size": 10528156,
+        "video": "JZIsTiKcTh4"
+      }
+    ]
+  },
+  {
+    "name": "Defiance",
+    "season": 12,
+    "variants": [
+      {
+        "file": "respawn_12.bik",
+        "sha256": "f319508861d5dbbd5015694730955c423d16191c5c0fc767b2811c863c348a8b",
+        "size": 9743620,
+        "video": "kXei2G4mkG4"
+      }
+    ]
+  },
+  {
+    "name": "Saviors",
+    "season": 13,
+    "variants": [
+      {
+        "file": "respawn_13.bik",
+        "sha256": "05bab412d3f8ce2324cd18cd6f4ea058c70329902a464be6116123790633d064",
+        "size": 9410436,
+        "video": "PtxOYjtQWKU"
+      }
+    ]
+  },
+  {
+    "name": "Hunted",
+    "season": 14,
+    "variants": [
+      {
+        "file": "respawn_14.bik",
+        "sha256": "28eaec1b9ded78f884af62022891906a16c49c7967e094972c73cbeffc3e1d28",
+        "size": 9351256,
+        "video": "OwUPY2i6xt4"
+      }
+    ]
+  },
+  {
+    "name": "Eclipse",
+    "season": 15,
+    "variants": [
+      {
+        "file": "respawn_15.bik",
+        "sha256": "631cb1f7676ccde455b1d0dab15b339b3d87a34bf9c54d20295e69e8225c7fb3",
+        "size": 12656076,
+        "video": "3_EeGWfjxlI"
+      }
+    ]
+  },
+  {
+    "name": "Revelry",
+    "season": 16,
+    "variants": [
+      {
+        "file": "respawn_16.bik",
+        "sha256": "3b2c6b202768dbf8f0365c86544988c75bd88248792dfdd1d127b4254bc2a603",
+        "size": 12456944,
+        "video": "HsYIemTXv5k"
+      }
+    ]
+  },
+  {
+    "name": "Arsenal",
+    "season": 17,
+    "variants": [
+      {
+        "file": "respawn_17.bik",
+        "sha256": "a2caa0aa529f150203a5bb8f809e8003698f7e606c3400202c13d280f237b56e",
+        "size": 10912704,
+        "video": "x8qn781NwSM"
+      }
+    ]
+  },
+  {
+    "name": "Resurrection",
+    "season": 18,
+    "variants": [
+      {
+        "file": "respawn_18.bik",
+        "sha256": "902c39a6ba582ad3085a77277c0e61746d3b00a3360f4869fb86a0dfdd0486c6",
+        "size": 12455492,
+        "video": "22USWZXMzNg"
+      }
+    ]
+  },
+  {
+    "name": "Ignite",
+    "season": 19,
+    "variants": [
+      {
+        "file": "respawn_19.bik",
+        "sha256": "74c1b1eb95151bbad4a35dcfecd46cf184adef7aa6b174bb48ef4c173313589e",
+        "size": 13539836,
+        "video": "pTjDEkccO-0"
+      }
+    ]
+  },
+  {
+    "name": "Breakout",
+    "season": 20,
+    "variants": [
+      {
+        "file": "respawn_20.bik",
+        "sha256": "aa0f995ee15737cceeddf89b0d7fc08390786941be523d40ddadd2d460a6d0a7",
+        "size": 16669756,
+        "video": "lg2pYt0x4hY"
+      }
+    ]
+  },
+  {
+    "name": "Upheaval",
+    "season": 21,
+    "variants": [
+      {
+        "file": "respawn_21.bik",
+        "sha256": "9e015d974dada259da5ff002312b3b1b383ce821c7ea7366418cf8f4580a97f3",
+        "size": 15675684,
+        "video": "S7duiZ_61Jo"
+      }
+    ]
+  },
+  {
+    "name": "Shockwave",
+    "season": 22,
+    "variants": [
+      {
+        "file": "respawn_22.bik",
+        "sha256": "fb0d06e0511a785a7f029f6a75a090dc93d5d67b9e5d308200aa2e8abaecd9af",
+        "size": 20544100,
+        "video": "WKz9VfIK_dM"
+      }
+    ]
+  },
+  {
+    "name": "From the Rift",
+    "season": 23,
+    "variants": [
+      {
+        "file": "respawn_23.bik",
+        "sha256": "dda92558b1ddc07f18cf5e0d760b42ed174dfae4ac820489060f38c96b00f4a1",
+        "size": 18523404,
+        "video": "2F1fmp-EwuE"
+      }
+    ]
+  },
+  {
+    "name": "Takeover",
+    "season": 24,
+    "variants": [
+      {
+        "file": "respawn_24.bik",
+        "sha256": "9317ea3394462d5ed9db07958a7b6f3606da2a5d7b3d3d3a6fdd349cd57e8ba4",
+        "size": 13499860,
+        "video": "3nTGCP_83VQ"
+      }
+    ]
+  },
+  {
+    "name": "Prodigy",
+    "season": 25,
+    "variants": [
+      {
+        "file": "respawn_25.bik",
+        "sha256": "640471c60fea42cface3dbc2e1b5e4369e595361cd4a19bb6e441fad10435875",
+        "size": 15876676,
+        "video": "ML7r0ehAGu0"
+      }
+    ]
+  },
+  {
+    "name": "Showdown",
+    "season": 26,
+    "variants": [
+      {
+        "file": "respawn_26.bik",
+        "sha256": "7b7b5ac2abd669ac1e524851dbaa3aa951e2066c2e81f6549eee8616caf8c862",
+        "size": 17893940,
+        "video": "PKLNFdvaWBA"
+      }
+    ]
+  },
+  {
+    "name": "Amped",
+    "season": 27,
+    "variants": [
+      {
+        "file": "respawn_27.bik",
+        "sha256": "53f5ad006e7ca76b1e711865f3d4535d32733d66be41604fefb12f229a426b71",
+        "size": 17745780,
+        "video": "ZqwMgSDI4Ew"
+      }
+    ]
+  },
+  {
+    "name": "Breach",
+    "season": 28,
+    "variants": [
+      {
+        "file": "respawn_28.bik",
+        "sha256": "6e643a1266910b580f5303318c95f999cb3a207ea24b73fb00047fcb91c2823a",
+        "size": 14539432,
+        "video": "QfZAX5OOXNY"
+      }
+    ]
+  },
+  {
+    "name": "Overclocked",
+    "season": 29,
+    "variants": [
+      {
+        "file": "respawn_29.bik",
+        "sha256": "caffc0e9db31df52ba7e8ceadd869175950b15124ef188b2231a8fd8d8437371",
+        "size": 15082692,
+        "video": "8lHBJdNTwTE"
+      }
+    ]
+  },
+  {
+    "name": "Marked",
+    "season": 30,
+    "variants": [
+      {
+        "file": "respawn_30.bik",
+        "sha256": "9c1104f19c65a9a72ca88cab2f401e472a7b6f360d73dd4cafa63442e970bb13",
+        "size": 15260428,
+        "video": "0pzO38OpnlU"
+      }
+    ]
+  },
+  {
+    "name": "Cipher",
+    "season": 31,
+    "variants": [
+      {
+        "file": "respawn_31.bik",
+        "sha256": "fb0bff86a64b64ce81b96490a4bc76cd330f22298d45ea04fea61890d5e051d9",
+        "size": 21776320,
+        "video": "AROiMrqAQNY"
+      }
+    ]
+  }
+]

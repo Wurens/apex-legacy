@@ -1,0 +1,32 @@
+fn main() {
+    tauri_build::try_build(
+        tauri_build::Attributes::new()
+            .windows_attributes(
+                tauri_build::WindowsAttributes::new()
+                    .app_manifest(include_str!("windows.manifest")),
+            )
+            .app_manifest(tauri_build::AppManifest::new().commands(&[
+                "snapshot",
+                "detect_games",
+                "select_detected",
+                "choose_game",
+                "import_intro",
+                "import_catalog",
+                "prepare_season",
+                "download_season",
+                "open_catalog_link",
+                "install_intro",
+                "restore_backup",
+                "verify_backup",
+                "remove_intro",
+                "choose_cover",
+                "cover_data",
+                "save_preferences",
+                "choose_storage",
+                "recover",
+                "launch",
+                "read_log",
+            ])),
+    )
+    .expect("Failed to build application permissions")
+}
