@@ -89,6 +89,15 @@ pub async fn snapshot(app: AppHandle, store: State<'_, Store>) -> Reply<Snapshot
     .await
 }
 #[tauri::command]
+pub async fn pack_tracker(
+    store: State<'_, Store>,
+    revision: Option<u32>,
+    action: Option<core::packs::Action>,
+) -> Reply<core::packs::Tracker> {
+    let store = store.inner().clone();
+    work(move || core::packs::tracker(&store, revision, action)).await
+}
+#[tauri::command]
 pub async fn detect_games() -> Reply<Vec<Game>> {
     work(|| Ok(core::discovery::discover())).await
 }
@@ -133,6 +142,34 @@ pub async fn choose_game(
     .await
 }
 #[tauri::command]
+pub async fn check_updates() -> Reply<Option<core::updates::Release>> {
+    work(core::updates::check).await
+}
+#[tauri::command]
+pub async fn download_update(
+    app: AppHandle,
+    store: State<'_, Store>,
+    request: core::updates::Request,
+) -> Reply<bool> {
+    let store = store.inner().clone();
+    work(move || {
+        let language = store.settings()?.language;
+        let launched = core::updates::download(
+            &store,
+            &pack_dir(&app)?,
+            request,
+            |version, preview, hash, packed| {
+                crate::update_dialog::confirm(&app, &language, version, preview, hash, packed)
+            },
+        )?;
+        if launched {
+            app.exit(0);
+        }
+        Ok(launched)
+    })
+    .await
+}
+#[tauri::command]
 pub async fn open_catalog_link(key: String) -> Reply<()> {
     work(move || core::launcher::open_catalog_link(&key)).await
 }
@@ -140,9 +177,16 @@ pub async fn open_catalog_link(key: String) -> Reply<()> {
 pub async fn import_catalog(
     app: AppHandle,
     store: State<'_, Store>,
+    folder: Option<bool>,
 ) -> Reply<Option<Vec<core::catalog::ImportItem>>> {
     let store = store.inner().clone();
     work(move || {
+        if folder == Some(true) {
+            let Some(root) = app.dialog().file().blocking_pick_folder() else {
+                return Ok(None);
+            };
+            return core::catalog::import_folder(&store, &picked(root)?).map(Some);
+        }
         let Some(files) = app
             .dialog()
             .file()
@@ -302,6 +346,7 @@ pub async fn save_preferences(
     store: State<'_, Store>,
     language: String,
     notifications: bool,
+    check_updates: Option<bool>,
 ) -> Reply<()> {
     let store = store.inner().clone();
     work(move || {
@@ -309,6 +354,9 @@ pub async fn save_preferences(
         let mut settings = store.settings()?;
         settings.language = language;
         settings.notifications = notifications;
+        if let Some(enabled) = check_updates {
+            settings.check_updates = enabled;
+        }
         store.save_settings(&settings)
     })
     .await

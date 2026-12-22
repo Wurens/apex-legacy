@@ -52,12 +52,12 @@ try {
         if (!($lines | Where-Object { $_.Line.Contains("/oname=$targetName`"") })) { throw "Missing $relative" }
     }
     $out = Join-Path $root 'artifacts'
-    $portable = Join-Path $out 'Apex-Legacy-0.2.1-with-intros'
-    $destination = Join-Path $out 'Apex-Legacy-0.2.1-x64-with-intros-setup.exe'
+    $portable = Join-Path $out 'Apex-Legacy-0.2.5-with-intros'
+    $destination = Join-Path $out 'Apex-Legacy-0.2.5-x64-with-intros-setup.exe'
     New-Item -ItemType Directory -Force -Path "$portable/intros" | Out-Null
     Assert-PackItem (Get-Item -LiteralPath $portable)
     Assert-PackItem (Get-Item -LiteralPath "$portable/intros")
-    Copy-Item -LiteralPath "$release/bundle/nsis/Apex Legacy_0.2.1_x64-setup.exe" -Destination $destination -Force
+    Copy-Item -LiteralPath "$release/bundle/nsis/Apex Legacy_0.2.5_x64-setup.exe" -Destination $destination -Force
     $payload = @("$regular/apex-legacy.exe", 'README.md', 'RECOVERY.md', 'SECURITY.md', 'THIRD_PARTY_LICENSES.txt', 'THIRD_PARTY_NOTICES.md')
     if (Test-Path -LiteralPath "$regular/WebView2Loader.dll") { $payload += "$regular/WebView2Loader.dll" }
     $checks = @($destination)

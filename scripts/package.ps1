@@ -4,10 +4,10 @@ Set-Location (Split-Path $PSScriptRoot -Parent)
 if ($Target -notin @('x86_64-pc-windows-gnu','x86_64-pc-windows-msvc')) { throw 'Unsupported target' }
 $releaseRoot = Join-Path (Get-Location) "target/$Target/release"
 $outputRoot = Join-Path (Get-Location) 'artifacts'
-$packageName = 'Apex-Legacy-0.2.1-windows-x64'
+$packageName = 'Apex-Legacy-0.2.5-windows-x64'
 $portableRoot = Join-Path $outputRoot $packageName
 $executable = Join-Path $releaseRoot 'apex-legacy.exe'
-$installer = Join-Path $releaseRoot 'bundle/nsis/Apex Legacy_0.2.1_x64-setup.exe'
+$installer = Join-Path $releaseRoot 'bundle/nsis/Apex Legacy_0.2.5_x64-setup.exe'
 $loader = Join-Path $releaseRoot 'WebView2Loader.dll'
 $payload = @($executable, 'README.md', 'RECOVERY.md', 'CHANGELOG.md', 'REPORT.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_LICENSES.txt')
 if ($Target -eq 'x86_64-pc-windows-gnu' -or (Test-Path -LiteralPath $loader -PathType Leaf)) {
@@ -48,7 +48,7 @@ try {
     if ($expected.Count) { throw "Missing entries: $($expected.Keys)" }
 } finally { $zip.Dispose() }
 Move-Item -LiteralPath $stage -Destination $archive -Force
-$hashFiles = @($archive, (Join-Path $outputRoot 'Apex Legacy_0.2.1_x64-setup.exe'), (Join-Path $portableRoot 'apex-legacy.exe'))
+$hashFiles = @($archive, (Join-Path $outputRoot 'Apex Legacy_0.2.5_x64-setup.exe'), (Join-Path $portableRoot 'apex-legacy.exe'))
 if ($payload -contains $loader) { $hashFiles += "$portableRoot/WebView2Loader.dll" }
 $lines = foreach ($file in $hashFiles) {
     $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -56,4 +56,4 @@ $lines = foreach ($file in $hashFiles) {
     "$hash  $relative"
 }
 $lines | Set-Content -LiteralPath "$outputRoot/SHA256SUMS.txt" -Encoding ascii
-Get-Item -LiteralPath $archive, (Join-Path $outputRoot 'Apex Legacy_0.2.1_x64-setup.exe') | Select-Object Name,Length
+Get-Item -LiteralPath $archive, (Join-Path $outputRoot 'Apex Legacy_0.2.5_x64-setup.exe') | Select-Object Name,Length

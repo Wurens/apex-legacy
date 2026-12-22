@@ -1,0 +1,121 @@
+.packs-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(332px, 1fr);
+  gap: clamp(16px, 2vw, 30px);
+}
+.packs-view .panel {
+  padding: clamp(18px, 2.1vw, 32px);
+}
+.packs-view h2 {
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pack-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.packs-view .text-button {
+  font-size: 13px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.packs-view .text-button:hover {
+  color: white;
+}
+.pack-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pack-actions .pack-row .button {
+  flex: 1;
+}
+.pack-actions .subtitle {
+  margin: 0;
+}
+.pack-actions input {
+  min-width: 0;
+  flex: 2;
+  font-size: 13px;
+}
+.pack-actions .subtle {
+  margin-top: auto;
+}
+.pack-actions .subtle svg,
+.pack-history strong {
+  color: var(--accent);
+}
+.pack-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.pack-number {
+  font:
+    600 clamp(56px, 6.6vw, 92px)/1.22 Oswald,
+    sans-serif;
+  margin-block: 10px 19px;
+}
+.pack-number span {
+  font-size: 0.46em;
+  color: var(--muted);
+  font-weight: 400;
+}
+.pack-summary progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  appearance: none;
+  border: 0;
+}
+.pack-summary progress::-webkit-progress-bar {
+  background: #32343c;
+  border-radius: 3px;
+}
+.pack-summary progress::-webkit-progress-value {
+  background: var(--red);
+  border-radius: 3px;
+}
+.pack-base {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.pack-summary strong {
+  color: white;
+}
+.pack-history {
+  grid-column: 1/-1;
+  margin-top: 8px;
+}
+.pack-history ol {
+  margin-top: 16px;
+}
+.pack-history li {
+  border-top: 1px solid var(--border);
+  padding-block: 14px;
+  font-size: 13px;
+}
+.pack-history strong {
+  margin-right: auto;
+}
+.pack-history time {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 860px) {
+  .packs-view {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pack-actions input {
+    padding-inline: 7px;
+  }
+}

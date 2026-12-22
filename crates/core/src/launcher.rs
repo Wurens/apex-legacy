@@ -1,7 +1,7 @@
 use crate::{discovery::Platform, Error, Result};
 
 #[cfg(windows)]
-fn open_fixed(value: &str) -> Result<()> {
+pub(crate) fn open_fixed(value: &str) -> Result<()> {
     use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
     let value: Vec<u16> = value.encode_utf16().chain(Some(0)).collect();
     let verb: Vec<u16> = "open".encode_utf16().chain(Some(0)).collect();

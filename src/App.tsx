@@ -9,6 +9,7 @@ import {
 import {
   ArrowDownToLine,
   ArrowRight,
+  Box,
   ChevronRight,
   CheckCircle2,
   CircleAlert,
@@ -30,6 +31,9 @@ import {
 } from "lucide-react";
 import { command, desktop, emptySnapshot } from "./api";
 import { Overview } from "./Overview";
+import { Packs } from "./Packs";
+import { Updates, type UpdateRequest } from "./Updates";
+import { version } from "../package.json";
 import { Dialog, IntroCard, Mark } from "./components";
 import { Catalog, catalogMatch, type DownloadItem } from "./Catalog";
 import { bytes, date, dictionaries, errorMessage } from "./i18n";
@@ -55,6 +59,7 @@ const navigation = [
   { id: "home", icon: Home },
   { id: "library", icon: Film },
   { id: "catalog", icon: Layers3 },
+  { id: "packs", icon: Box },
   { id: "backups", icon: History },
   { id: "settings", icon: Settings2 },
   { id: "about", icon: Info },
@@ -70,6 +75,7 @@ export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [loading, setLoading] = useState(desktop);
   const [busy, setBusy] = useState(false);
+  const [updating, setUpdating] = useState(false);
   const [transfer, setTransfer] = useState<{
     file: string;
     index: number;
@@ -302,6 +308,7 @@ export default function App() {
     home: t.homeTitle,
     library: t.libraryTitle,
     catalog: t.catalogTitle,
+    packs: t.packsTitle,
     backups: t.backupsTitle,
     settings: t.settingsTitle,
     about: t.aboutTitle,
@@ -310,6 +317,7 @@ export default function App() {
     home: t.homeSubtitle,
     library: t.librarySubtitle,
     catalog: t.catalogSubtitle,
+    packs: t.packsSubtitle,
     backups: t.backupsSubtitle,
     settings: t.settingsSubtitle,
     about: t.aboutSubtitle,
@@ -373,6 +381,26 @@ export default function App() {
       t.unknown
     );
   };
+  function openLink(key: string) {
+    void command("open_catalog_link", { key }).catch((error) =>
+      setNotice({ text: errorMessage(error, language), error: true }),
+    );
+  }
+  async function downloadUpdate(request: UpdateRequest) {
+    if (busy || updating || data.pending) return;
+    setNotice(null);
+    setUpdating(true);
+    try {
+      const launched = await command<boolean>("download_update", { request });
+      if (!launched) setNotice({ text: t.updateCancelled, error: false });
+    } catch (error) {
+      setNotice({ text: errorMessage(error, language), error: true });
+      // Some bundled videos may already have been copied before an error.
+      await reload().catch(() => undefined);
+    } finally {
+      setUpdating(false);
+    }
+  }
   const backupRow = (backup: Backup, compact = false) => (
     <article
       className={`backup-row ${compact ? "compact" : ""}`}
@@ -433,7 +461,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <div className="workspace" inert={busy}>
+      <div className="workspace" inert={busy || updating}>
         <header className="topbar">
           <div className="brand">
             <Mark />
@@ -528,14 +556,25 @@ export default function App() {
                 <p className="subtitle">{subtitle}</p>
               </div>
               {page === "catalog" && (
-                <button
-                  className="button primary"
-                  disabled={!desktop || data.pending || loading}
-                  onClick={() => void act("import_catalog")}
-                >
-                  <Plus size={18} />
-                  {t.catalogImport}
-                </button>
+                <div className="catalog-imports">
+                  <button
+                    className="button"
+                    disabled={!desktop || data.pending || loading || busy}
+                    title={t.catalogFolderHint}
+                    onClick={() => void act("import_catalog", { folder: true })}
+                  >
+                    <FolderOpen size={17} />
+                    {t.catalogFolder}
+                  </button>
+                  <button
+                    className="button primary"
+                    disabled={!desktop || data.pending || loading || busy}
+                    onClick={() => void act("import_catalog")}
+                  >
+                    <Plus size={18} />
+                    {t.catalogImport}
+                  </button>
+                </div>
               )}
               {page === "library" && (
                 <button
@@ -549,6 +588,14 @@ export default function App() {
               )}
             </div>
           )}
+          <Updates
+            automatic={data.settings.check_updates && !data.pending}
+            pending={data.pending}
+            download={downloadUpdate}
+            page={page}
+            language={language}
+            open={() => openLink("releases")}
+          />
           {loading ? (
             <div className="loading-state" role="status">
               <LoaderCircle className="spin" />
@@ -602,6 +649,7 @@ export default function App() {
                   }
                 />
               )}
+              {page === "packs" && <Packs language={language} />}
               {page === "catalog" && (
                 <Catalog
                   data={data}
@@ -614,14 +662,7 @@ export default function App() {
                     setPage("settings");
                     document.documentElement.scrollTop = 0;
                   }}
-                  open={(key) => {
-                    void command("open_catalog_link", { key }).catch((error) =>
-                      setNotice({
-                        text: errorMessage(error, language),
-                        error: true,
-                      }),
-                    );
-                  }}
+                  open={openLink}
                   install={(id, title, bundled) =>
                     confirm({ kind: "install", id, title, bundled })
                   }
@@ -807,6 +848,26 @@ export default function App() {
                     </div>
                     <div className="settings-row">
                       <div>
+                        <h3>{t.autoUpdates}</h3>
+                        <p>{t.autoUpdatesHint}</p>
+                      </div>
+                      <input
+                        className="toggle"
+                        type="checkbox"
+                        aria-label={t.autoUpdates}
+                        checked={data.settings.check_updates}
+                        disabled={!desktop}
+                        onChange={(event) =>
+                          void act("save_preferences", {
+                            language,
+                            notifications: data.settings.notifications,
+                            checkUpdates: event.target.checked,
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="settings-row">
+                      <div>
                         <h3>{t.notifications}</h3>
                         <p>{t.notificationsHint}</p>
                       </div>
@@ -880,7 +941,7 @@ export default function App() {
                     <Mark large />
                     <div>
                       <h2>
-                        APEX LEGACY <small>0.2.1</small>
+                        APEX LEGACY <small>{version}</small>
                       </h2>
                       <p>{t.aboutText}</p>
                     </div>
@@ -904,11 +965,16 @@ export default function App() {
           )}
         </main>
       </div>
-      {busy && (
+      {(busy || updating) && (
         <div className="busy-overlay" role="status" aria-live="polite">
           <div>
             <LoaderCircle className="spin" size={28} />
-            {transfer ? (
+            {updating ? (
+              <>
+                <strong>{t.updatePreparing}</strong>
+                <p>{t.updateDownloadHint}</p>
+              </>
+            ) : transfer ? (
               <>
                 <strong>{t.gettingSeason}</strong>
                 <p>
@@ -943,15 +1009,24 @@ export default function App() {
           onClose={() => setReport(null)}
         >
           <p className="dialog-text">
-            {t.catalogAdded} · {report.filter((item) => !item.error).length} /{" "}
-            {report.length}
+            {report.length
+              ? `${t.catalogAdded} · ${report.filter((item) => !item.error).length} / ${report.length}`
+              : t.catalogFolderEmpty}
           </p>
           <ul className="import-results">
             {report.map((item, index) => (
               <li key={index}>
                 <code>{item.file}</code>
-                <span className={item.error ? "text-warning" : ""}>
-                  {item.error ? errorMessage(item.error, language) : t.imported}
+                <span
+                  className={
+                    item.error && item.error.code !== "duplicate"
+                      ? "text-warning"
+                      : ""
+                  }
+                >
+                  {item.error
+                    ? errorMessage(item.error, language)
+                    : [t.imported, item.title].filter(Boolean).join(" · ")}
                 </span>
               </li>
             ))}

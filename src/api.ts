@@ -15,6 +15,7 @@ export const emptySnapshot: Snapshot = {
     favorites: [],
     language: "ru",
     notifications: true,
+    check_updates: false,
     game: null,
     library_dir: "",
     backup_dir: "",

@@ -368,7 +368,7 @@ button.screen:after {
 .library-toolbar {
   flex-wrap: wrap;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1250px) {
   .nav-settings span,
   .nav-about span {
     display: none;
@@ -384,7 +384,7 @@ button.screen:after {
     font-size: 12px;
   }
 }
-@media (max-width: 1010px) {
+@media (max-width: 1060px) {
   .topbar {
     height: 60px;
     gap: 18px;

@@ -45,6 +45,121 @@ const intro = {
   cover: null,
   available: true,
 };
+describe("manual pack journal", () => {
+  const start = {
+    revision: 0,
+    baseline: null,
+    recorded: 0,
+    total: null,
+    remaining: null,
+    history: [],
+  };
+  const recorded = {
+    ...start,
+    revision: 1,
+    recorded: 10,
+    history: [{ created_at: 123, action: { kind: "add", count: 10 } }],
+  };
+  const known = {
+    ...recorded,
+    revision: 2,
+    baseline: 340,
+    total: 350,
+    remaining: 150,
+  };
+  const t = dictionaries.ru;
+  async function open(data: typeof start | typeof recorded | typeof known) {
+    api.command.mockResolvedValueOnce(state).mockResolvedValueOnce(data);
+    render(<App />);
+    await screen.findByTestId("overview");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: dictionaries[state.settings.language].packs,
+      }),
+    );
+    await screen.findByText("+1");
+  }
+  it("tracks without a game path and keeps earlier openings separate", async () => {
+    await open(start);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    api.command.mockResolvedValueOnce(recorded);
+    fireEvent.click(screen.getByText("+10"));
+    expect(api.command).toHaveBeenLastCalledWith("pack_tracker", {
+      revision: 0,
+      action: { kind: "add", count: 10 },
+    });
+    await screen.findByText("10");
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    fireEvent.click(screen.getByText(t.packsSet));
+    const input = screen.getByRole("spinbutton", { name: t.packsBase });
+    fireEvent.change(input, { target: { value: "500" } });
+    expect(screen.getByText(t.packsSave)).toBeDisabled();
+    fireEvent.change(input, { target: { value: "340" } });
+    api.command.mockResolvedValueOnce(known);
+    fireEvent.click(screen.getByText(t.packsSave));
+    expect(await screen.findByRole("progressbar")).toHaveValue(350);
+    expect(screen.getByText("150")).toBeInTheDocument();
+    expect(api.command).toHaveBeenLastCalledWith("pack_tracker", {
+      revision: 1,
+      action: { kind: "baseline", count: 340 },
+    });
+  });
+  it("waits for confirmation and supports undo after a drop", async () => {
+    await open(known);
+    fireEvent.click(screen.getByText(t.packsShards));
+    fireEvent.click(screen.getByText(t.cancel));
+    expect(api.command).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByText(t.packsShards));
+    api.command.mockResolvedValueOnce({
+      ...known,
+      revision: 3,
+      baseline: 0,
+      recorded: 0,
+      total: 0,
+      remaining: 500,
+    });
+    fireEvent.click(screen.getByText(t.packsRestart));
+    await screen.findByText("500");
+    expect(api.command).toHaveBeenLastCalledWith("pack_tracker", {
+      revision: 2,
+      action: { kind: "shards" },
+    });
+    api.command.mockResolvedValueOnce({ ...known, revision: 4 });
+    fireEvent.click(screen.getByText(t.packsUndo));
+    await screen.findByText("150");
+    expect(api.command).toHaveBeenLastCalledWith("pack_tracker", {
+      revision: 3,
+      action: { kind: "undo" },
+    });
+  });
+  it("validates batch counts and reloads after conflicts without replaying the action", async () => {
+    state.settings.language = "en";
+    const en = dictionaries.en;
+    await open(recorded);
+    const input = screen.getByRole("spinbutton", { name: en.packsAmount });
+    for (const value of ["0", "501", "2.5", "-1"]) {
+      fireEvent.change(input, { target: { value } });
+      expect(screen.getByText(en.packsAdd)).toBeDisabled();
+    }
+    fireEvent.change(input, { target: { value: "42" } });
+    api.command.mockRejectedValueOnce({ code: "packs_changed" });
+    fireEvent.click(screen.getByText(en.packsAdd));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      en.errors.packs_changed,
+    );
+    expect(api.command).toHaveBeenLastCalledWith("pack_tracker", {
+      revision: 1,
+      action: { kind: "add", count: 42 },
+    });
+    api.command.mockResolvedValueOnce(known);
+    fireEvent.click(within(screen.getByRole("alert")).getByRole("button"));
+    await screen.findByText("150");
+    expect(api.command).toHaveBeenLastCalledWith("pack_tracker", {
+      revision: null,
+      action: null,
+    });
+  });
+});
 describe("season catalog", () => {
   const hash = catalog[22].variants[0].sha256;
   it("opens the right preview from the card artwork without installing", async () => {
@@ -475,10 +590,193 @@ describe("season catalog", () => {
     ).toBeInTheDocument();
     expect(api.command).toHaveBeenCalledWith("import_catalog", undefined);
   });
+  it("imports a collection through the native picker without sending any path", async () => {
+    api.command.mockImplementation(async (name: string) =>
+      name === "snapshot"
+        ? state
+        : [
+            { file: "22/media/respawn.bik", title: "Shockwave", error: null },
+            { file: "copy/respawn.bik", error: { code: "duplicate" } },
+          ],
+    );
+    await showCatalog();
+    fireEvent.click(screen.getByText(dictionaries.ru.catalogFolder));
+    expect(await screen.findByText("Добавлено · 1 / 2")).toBeInTheDocument();
+    expect(screen.getByText("22/media/respawn.bik")).toBeInTheDocument();
+    expect(
+      screen.getByText(`${dictionaries.ru.imported} · Shockwave`),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(dictionaries.ru.errors.duplicate),
+    ).toBeInTheDocument();
+    expect(
+      api.command.mock.calls.filter(([name]) => name !== "snapshot"),
+    ).toEqual([["import_catalog", { folder: true }]]);
+  });
+  it("distinguishes a cancelled folder picker from an empty collection", async () => {
+    await showCatalog();
+    const button = screen.getByText(dictionaries.ru.catalogFolder);
+    fireEvent.click(button);
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    api.command.mockResolvedValueOnce([]);
+    fireEvent.click(button);
+    expect(
+      await screen.findByText(dictionaries.ru.catalogFolderEmpty),
+    ).toBeInTheDocument();
+  });
   it("disables importing while recovery is pending", async () => {
     state.pending = true;
     await showCatalog();
     expect(screen.getByText(dictionaries.ru.catalogImport)).toBeDisabled();
+    expect(screen.getByText(dictionaries.ru.catalogFolder)).toBeDisabled();
+  });
+});
+describe("GitHub update checks", () => {
+  const t = dictionaries.ru;
+  const next = { newer: true, preview: true, version: "0.10.0" };
+  const installer = { size: 3000000, sha256: "b".repeat(64) };
+  it("only requests setup on click and handles a native cancellation", async () => {
+    state.settings.check_updates = true;
+    api.command.mockImplementation(async (name: string) => {
+      if (name === "snapshot") return state;
+      if (name === "check_updates") return { ...next, installer };
+      return false;
+    });
+    render(<App />);
+    const button = await screen.findByRole("button", {
+      name: /Скачать обновление/,
+    });
+    expect(api.command).toHaveBeenCalledTimes(2);
+    fireEvent.click(button);
+    expect(api.command).toHaveBeenLastCalledWith("download_update", {
+      request: {
+        version: next.version,
+        preview: true,
+        sha256: installer.sha256,
+      },
+    });
+    expect(await screen.findByText(t.updateCancelled)).toBeInTheDocument();
+    expect(api.command).toHaveBeenCalledTimes(3);
+  });
+  it("reports failed verification without launching anything and keeps the release link", async () => {
+    api.command.mockImplementation(async (name: string) => {
+      if (name === "snapshot") return state;
+      if (name === "check_updates") return { ...next, installer };
+      throw { code: "integrity" };
+    });
+    render(<App />);
+    await screen.findByTestId("overview");
+    fireEvent.click(screen.getByRole("button", { name: t.about }));
+    fireEvent.click(screen.getByText(t.checkUpdates));
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Скачать обновление/ }),
+    );
+    expect(await screen.findByText(t.errors.integrity)).toBeInTheDocument();
+    expect(screen.getByText(t.viewReleases)).toBeInTheDocument();
+    expect(api.command.mock.calls.map(([name]) => name)).toEqual([
+      "snapshot",
+      "check_updates",
+      "download_update",
+      "snapshot",
+    ]);
+  });
+  it("never offers a downgrade even if an installer is attached", async () => {
+    state.settings.check_updates = true;
+    api.command.mockImplementation(async (name: string) =>
+      name === "snapshot" ? state : { ...next, newer: false, installer },
+    );
+    render(<App />);
+    await screen.findByTestId("overview");
+    fireEvent.click(screen.getByRole("button", { name: t.about }));
+    expect(
+      await screen.findByText(/Более новых версий нет/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Скачать обновление/)).toBeNull();
+  });
+  it("checks once, labels a preview and opens only the fixed releases link on request", async () => {
+    state.settings.check_updates = true;
+    api.command.mockImplementation(async (name: string) =>
+      name === "snapshot" ? state : next,
+    );
+    render(<App />);
+    const text = `${t.updateAvailable} 0.10.0 (${t.releasePreview})`;
+    expect(await screen.findByText(text)).toBeInTheDocument();
+    expect(api.command.mock.calls.map(([name]) => name)).toEqual([
+      "snapshot",
+      "check_updates",
+    ]);
+    fireEvent.click(screen.getByText(t.viewReleases));
+    expect(api.command).toHaveBeenCalledWith("open_catalog_link", {
+      key: "releases",
+    });
+    fireEvent.click(screen.getByRole("button", { name: t.close }));
+    expect(screen.queryByText(text)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.about }));
+    expect(screen.getByText(text)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: t.home }));
+    expect(screen.queryByText(text)).toBeNull();
+    expect(api.command).toHaveBeenCalledTimes(3);
+  });
+  it("supports manual checks in English with automatic checks off", async () => {
+    state.settings.language = "en";
+    render(<App />);
+    await screen.findByTestId("overview");
+    fireEvent.click(
+      screen.getByRole("button", { name: dictionaries.en.about }),
+    );
+    expect(api.command).toHaveBeenCalledTimes(1);
+    api.command.mockResolvedValueOnce({
+      newer: false,
+      version: "0.2.1",
+      preview: false,
+    });
+    fireEvent.click(screen.getByText(dictionaries.en.checkUpdates));
+    expect(
+      await screen.findByText(`${dictionaries.en.noUpdate} 0.2.1`),
+    ).toBeInTheDocument();
+    expect(api.command).toHaveBeenLastCalledWith("check_updates");
+  });
+  it("keeps the home page usable offline and offers a retry in About", async () => {
+    state.settings.check_updates = true;
+    api.command
+      .mockResolvedValueOnce(state)
+      .mockRejectedValueOnce({ code: "updates" });
+    render(<App />);
+    await screen.findByTestId("overview");
+    expect(screen.queryByText(t.errors.updates)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: t.about }));
+    expect(await screen.findByText(t.errors.updates)).toBeInTheDocument();
+    api.command.mockResolvedValueOnce(null);
+    fireEvent.click(screen.getByText(t.checkUpdates));
+    expect(await screen.findByText(t.updatesEmpty)).toBeInTheDocument();
+  });
+  it("persists the switch without changing notifications or language", async () => {
+    state.settings.check_updates = true;
+    state.settings.notifications = false;
+    api.command.mockImplementation(async (name: string) => {
+      if (name === "save_preferences") state.settings.check_updates = false;
+      return name === "snapshot" ? structuredClone(state) : null;
+    });
+    render(<App />);
+    await screen.findByTestId("overview");
+    fireEvent.click(screen.getByRole("button", { name: t.settings }));
+    const toggle = screen.getByRole("checkbox", { name: t.autoUpdates });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    await waitFor(() => expect(toggle).not.toBeChecked());
+    expect(api.command).toHaveBeenCalledWith("save_preferences", {
+      language: "ru",
+      notifications: false,
+      checkUpdates: false,
+    });
+  });
+  it("defers automatic checks during recovery", async () => {
+    state.pending = true;
+    state.settings.check_updates = true;
+    render(<App />);
+    await screen.findByTestId("overview");
+    expect(api.command).toHaveBeenCalledTimes(1);
   });
 });
 describe("UI safety flows", () => {

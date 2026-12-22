@@ -6,12 +6,18 @@ use std::{
     path::{Path, PathBuf},
 };
 
+fn default_update_check() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Settings {
     #[serde(default)]
     pub favorites: BTreeSet<String>,
     pub language: String,
     pub notifications: bool,
+    #[serde(default = "default_update_check")]
+    pub check_updates: bool,
     pub game: Option<Game>,
     pub library_dir: PathBuf,
     pub backup_dir: PathBuf,
@@ -32,6 +38,7 @@ impl Store {
                 favorites: BTreeSet::new(),
                 language: "ru".into(),
                 notifications: true,
+                check_updates: default_update_check(),
                 game: None,
                 library_dir: storage::directory(&store.root, "library")?,
                 backup_dir: storage::directory(&store.root, "backups")?,

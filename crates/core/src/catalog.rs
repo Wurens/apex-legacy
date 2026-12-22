@@ -78,6 +78,18 @@ pub(crate) fn bundled_file(pack: &Path, id: &str) -> Result<PathBuf> {
     crate::paths::clean(&pack.join(&variant.file))
 }
 
+/// A public installer can remove bundled resources during an upgrade.
+/// Preserve verified videos without replacing existing library labels or covers.
+pub(crate) fn preserve_bundle(store: &Store, pack: &Path) -> Result<()> {
+    for variant in CATALOG.iter().flat_map(|row| &row.variants) {
+        let file = pack.join(&variant.file);
+        if file.try_exists()? {
+            library::cache_variant(store, &file, &CATALOG, &variant.sha256)?;
+        }
+    }
+    Ok(())
+}
+
 pub(crate) fn identify(catalog: &[Season], hash: &str, size: u64) -> Result<(String, u16)> {
     for season in catalog {
         for variant in &season.variants {
@@ -97,6 +109,7 @@ pub(crate) fn identify(catalog: &[Season], hash: &str, size: u64) -> Result<(Str
 pub fn link(key: &str) -> Result<String> {
     match key {
         "collection" => Ok("https://disk.yandex.com/d/D6Me1SRZ-2V_Hg/Intro/original".into()),
+        "releases" => Ok("https://github.com/Wurens/apex-legacy/releases".into()),
         _ => Err(Error::Invalid("id")),
     }
 }
@@ -125,29 +138,88 @@ pub(crate) fn selection_label(
 #[derive(Serialize)]
 pub struct ImportItem {
     file: String,
+    title: Option<String>,
     error: Option<UserError>,
 }
 
 pub fn import_selected(store: &Store, paths: Vec<PathBuf>) -> Result<Vec<ImportItem>> {
-    import_batch(store, paths, &CATALOG)
+    import_batch(store, paths, &CATALOG, None)
 }
 
-fn import_batch(store: &Store, paths: Vec<PathBuf>, catalog: &[Season]) -> Result<Vec<ImportItem>> {
+/// Only inspect the selected folder and the two known collection layouts.
+/// Never recursively walk an installation or follow junctions.
+pub fn import_folder(store: &Store, root: &Path) -> Result<Vec<ImportItem>> {
+    import_collection(store, root, &CATALOG)
+}
+
+fn import_collection(store: &Store, root: &Path, catalog: &[Season]) -> Result<Vec<ImportItem>> {
+    if store.pending() {
+        return Err(Error::Conflict("pending"));
+    }
+    let root = crate::paths::clean(root)?;
+    let paths = collection_files(&root)?;
+    import_batch(store, paths, catalog, Some(&root))
+}
+
+fn collection_files(root: &Path) -> Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    for (index, entry) in std::fs::read_dir(root)?.enumerate() {
+        if index >= 1024 {
+            return Err(Error::Invalid("collection_large"));
+        }
+        let entry = entry?;
+        let path = entry.path();
+        let kind = entry.file_type()?;
+        if kind.is_file()
+            && path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("bik"))
+        {
+            files.push(path);
+        } else if kind.is_dir() {
+            for candidate in [
+                path.join("respawn.bik"),
+                path.join("media").join("respawn.bik"),
+            ] {
+                match crate::paths::clean(&candidate) {
+                    Ok(resolved) if resolved.is_file() && resolved.starts_with(root) => {
+                        files.push(candidate);
+                    }
+                    Err(Error::Io(e)) if e.kind() == std::io::ErrorKind::NotFound => {}
+                    Ok(_) | Err(Error::Unsafe(_)) => {}
+                    Err(e) => return Err(e),
+                }
+            }
+        }
+    }
+    files.sort();
+    Ok(files)
+}
+
+fn import_batch(
+    store: &Store,
+    paths: Vec<PathBuf>,
+    catalog: &[Season],
+    root: Option<&Path>,
+) -> Result<Vec<ImportItem>> {
     if store.pending() {
         return Err(Error::Conflict("pending"));
     }
     Ok(paths
         .into_iter()
         .map(|path| {
-            let file = path
-                .file_name()
+            let file = root
+                .and_then(|base| path.strip_prefix(base).ok())
+                .map(Path::as_os_str)
+                .or_else(|| path.file_name())
                 .unwrap_or_default()
                 .to_string_lossy()
                 .into_owned();
-            let error = library::import_catalog(store, &path, catalog)
-                .err()
-                .map(Into::into);
-            ImportItem { file, error }
+            let (title, error) = match library::import_catalog(store, &path, catalog) {
+                Ok(intro) => (Some(intro.title), None),
+                Err(error) => (None, Some(error.into())),
+            };
+            ImportItem { file, title, error }
         })
         .collect())
 }
@@ -239,6 +311,73 @@ mod tests {
     }
 
     #[test]
+    fn folder_import_recognizes_layouts_and_keeps_source_files_intact() {
+        let temp = tempfile::tempdir().unwrap();
+        let store = Store::open(&temp.path().join("store")).unwrap();
+        let root = temp.path().join("Коллекция");
+        let nested = root.join("07_Ascension").join("media");
+        let deep = nested.join("extra");
+        fs::create_dir_all(&deep).unwrap();
+        fs::create_dir_all(root.join("22_Shockwave")).unwrap();
+        let first = nested.join("respawn.bik");
+        let second = root.join("22_Shockwave").join("respawn.bik");
+        let flat = root.join("trailer.BIK");
+        fs::write(&first, fixture()).unwrap();
+        fs::write(&second, fixture()).unwrap();
+        fs::write(&flat, b"broken").unwrap();
+        fs::write(deep.join("respawn.bik"), fixture()).unwrap();
+        fs::write(nested.join("other.bik"), fixture()).unwrap();
+        fs::write(root.join("files.txt"), b"ignored").unwrap();
+        let catalog = [Season {
+            name: "Test".into(),
+            season: 8,
+            variants: vec![Variant {
+                file: "respawn_08.bik".into(),
+                sha256: crate::integrity::bink(&first).unwrap().sha256,
+                size: 128,
+                video: String::new(),
+            }],
+        }];
+        let report = import_collection(&store, &root, &catalog).unwrap();
+        assert_eq!(report.len(), 3);
+        assert_eq!(report[0].title.as_deref(), Some("Test"));
+        assert_eq!(
+            Path::new(&report[0].file),
+            first.strip_prefix(&root).unwrap()
+        );
+        assert!(report[0].error.is_none());
+        assert_eq!(report[1].error.as_ref().unwrap().code, "duplicate");
+        assert_eq!(report[2].error.as_ref().unwrap().code, "size");
+        let repeated = import_collection(&store, &root, &catalog).unwrap();
+        assert_eq!(repeated[0].error.as_ref().unwrap().code, "duplicate");
+        let entries = library::list(&store).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].season, Some(8));
+        for path in [first, second] {
+            assert_eq!(fs::read(path).unwrap(), fixture());
+        }
+        assert!(store.settings().unwrap().game.is_none());
+    }
+
+    #[test]
+    fn folder_import_distinguishes_empty_unknown_and_pending() {
+        let temp = tempfile::tempdir().unwrap();
+        let store = Store::open(&temp.path().join("store")).unwrap();
+        let root = temp.path().join("collection");
+        fs::create_dir(&root).unwrap();
+        assert!(import_folder(&store, &root).unwrap().is_empty());
+        fs::write(root.join("respawn.bik"), fixture()).unwrap();
+        let report = import_folder(&store, &root).unwrap();
+        assert_eq!(report[0].error.as_ref().unwrap().code, "unrecognized");
+        assert!(library::list(&store).unwrap().is_empty());
+        fs::write(store.root.join("transaction.json"), b"{}").unwrap();
+        assert!(matches!(
+            import_folder(&store, &root),
+            Err(Error::Conflict("pending"))
+        ));
+    }
+
+    #[test]
     fn import_uses_content_not_filename_and_isolates_failures() {
         let temp = tempfile::tempdir().unwrap();
         let store = Store::open(&temp.path().join("store")).unwrap();
@@ -261,8 +400,13 @@ mod tests {
         fs::write(&other, bytes).unwrap();
         let invalid = temp.path().join("broken.bik");
         fs::write(&invalid, b"broken").unwrap();
-        let report =
-            import_batch(&store, vec![other, invalid, path.clone(), path], &catalog).unwrap();
+        let report = import_batch(
+            &store,
+            vec![other, invalid, path.clone(), path],
+            &catalog,
+            None,
+        )
+        .unwrap();
         assert_eq!(report[0].error.as_ref().unwrap().code, "unrecognized");
         assert_eq!(report[1].error.as_ref().unwrap().code, "size");
         assert!(report[2].error.is_none());

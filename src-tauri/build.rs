@@ -7,6 +7,8 @@ fn main() {
             )
             .app_manifest(tauri_build::AppManifest::new().commands(&[
                 "snapshot",
+                "pack_tracker",
+                "set_favorite",
                 "detect_games",
                 "select_detected",
                 "choose_game",
@@ -15,6 +17,8 @@ fn main() {
                 "prepare_season",
                 "download_season",
                 "open_catalog_link",
+                "check_updates",
+                "download_update",
                 "install_intro",
                 "restore_backup",
                 "verify_backup",

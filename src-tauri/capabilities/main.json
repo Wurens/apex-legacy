@@ -6,6 +6,8 @@
   "permissions": [
     "core:default",
     "allow-snapshot",
+    "allow-pack-tracker",
+    "allow-set-favorite",
     "allow-detect-games",
     "allow-select-detected",
     "allow-choose-game",
@@ -14,6 +16,8 @@
     "allow-prepare-season",
     "allow-download-season",
     "allow-open-catalog-link",
+    "allow-check-updates",
+    "allow-download-update",
     "allow-install-intro",
     "allow-restore-backup",
     "allow-verify-backup",

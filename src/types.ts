@@ -8,6 +8,7 @@ export interface Settings {
   favorites: string[];
   language: Language;
   notifications: boolean;
+  check_updates: boolean;
   game: Game | null;
   library_dir: string;
   backup_dir: string;
@@ -44,5 +45,9 @@ export interface Snapshot {
   pending: boolean;
 }
 export type Page =
-  "home" | "library" | "catalog" | "backups" | "settings" | "about";
-export type ImportItem = { file: string; error: { code: string } | null };
+  "home" | "library" | "catalog" | "packs" | "backups" | "settings" | "about";
+export type ImportItem = {
+  file: string;
+  title?: string | null;
+  error: { code: string } | null;
+};

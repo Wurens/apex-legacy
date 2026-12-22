@@ -16,6 +16,40 @@ export const en: Dictionary = {
   prior: "Previous seasons",
   nextSet: "Next seasons",
   home: "Overview",
+  packs: "Packs",
+  packsTitle: "Apex Packs",
+  packsSubtitle:
+    "Manual tracker on this PC. LEGACY does not read your game or EA account for pack data.",
+  packsProgress: "Heirloom Shards progress",
+  packsRecorded: "Opened since tracking began",
+  packsUnknown: "Your earlier count is unknown. You can already log new packs.",
+  packsEstimate: "Remaining based on your entries",
+  packsCheck:
+    "Threshold reached. Check your entries and eligibility. The counter won’t reset automatically.",
+  packsBase: "Opened before tracking",
+  packsSet: "Enter earlier openings",
+  packsEdit: "Edit",
+  packsHint:
+    "How many eligible packs did you open after your last shard drop and before the first entry in this cycle? If you’ve never received shards, count from your first pack. Your logged openings will stay.",
+  packsForget: "Count unknown",
+  packsSave: "Save",
+  packsLog: "Log opened packs",
+  packsAmount: "Number of packs",
+  packsAdd: "Add",
+  packsRules:
+    "Count eligible packs only. For example, Collection Event Packs don’t count toward 500. Shards can drop earlier.",
+  packsShards: "I got shards",
+  packsConfirm: "Start a new count?",
+  packsConfirmText:
+    "Confirm if the shards dropped from an eligible pack. Progress will start at zero and your history will stay. Keep your count if the shards were an event reward.",
+  packsRestart: "Start from zero",
+  packsHistory: "Entry history",
+  packsEmpty:
+    "Your latest 50 entries will appear here. Start with +1 or enter a pack count.",
+  packsUndo: "Undo last entry",
+  packsReset: "Shards received · new count",
+  packsOpened: "Packs opened",
+  packsUnspecified: "unknown",
   catalog: "Seasons",
   catalogTitle: "Season intros",
   favorites: "Favorites",
@@ -37,6 +71,11 @@ export const en: Dictionary = {
   catalogSubtitle: "Choose a season and watch its intro before installing.",
   catalogSearch: "Title, season number or file",
   catalogImport: "Import .bik",
+  catalogFolder: "Import folder",
+  catalogFolderHint:
+    "Choose a folder containing .bik files or season folders. Game files stay unchanged.",
+  catalogFolderEmpty:
+    "No intros found. Choose a folder with .bik files or a collection with media/respawn.bik inside each season folder.",
   catalogSource: "Community archive",
   catalogSourceHint: "Open The Apex Files on Yandex Disk in your browser",
   catalogHelp:
@@ -205,6 +244,24 @@ export const en: Dictionary = {
   created: "Created",
   language: "Interface language",
   notifications: "Success notifications",
+  autoUpdates: "Check for updates at startup",
+  autoUpdatesHint:
+    "Check GitHub at startup, including pre-releases. Downloads start only on request.",
+  downloadUpdate: "Download update",
+  updateInstaller: "Windows x64 installer",
+  updatePreparing: "Preparing update",
+  updateDownloadHint:
+    "Apex Legacy checks the file size and SHA-256 against GitHub and asks for confirmation before running setup.",
+  updateCancelled: "Installation cancelled. The temporary file was removed.",
+  updates: "Updates",
+  checkUpdates: "Check for updates",
+  checkingUpdates: "Checking GitHub…",
+  updatesIdle: "Check GitHub for newer versions.",
+  updatesEmpty: "No versioned releases are available on GitHub yet.",
+  updateAvailable: "New version available",
+  noUpdate: "No newer version available. On GitHub",
+  releasePreview: "pre-release",
+  viewReleases: "View releases on GitHub",
   notificationsHint: "Errors and recovery notices are always shown.",
   libraryLocation: "Library location",
   backupLocation: "Backup location",
@@ -250,6 +307,9 @@ export const en: Dictionary = {
   filterLabel: "Filter",
   sortLabel: "Sort",
   errors: {
+    pack_count: "Check the number of packs.",
+    packs_changed:
+      "The count changed in another window. Refresh the entries and try again.",
     archive:
       "Archive unavailable. Check your connection and retry or choose your own .bik.",
     quota:
@@ -257,6 +317,17 @@ export const en: Dictionary = {
     wrong_season:
       "File does not match this intro. Check the season and variant or import a custom intro using the library.",
     browser: "Couldn't open the link in your browser.",
+    updates:
+      "Could not check for updates. Check your connection and try again.",
+    updates_limit: "GitHub has temporarily limited requests. Try again later.",
+    update_changed:
+      "The release changed or the installer is unavailable. Check for updates again.",
+    update_download:
+      "Could not download the installer from GitHub. Check your connection and try again.",
+    update_pack:
+      "Could not save bundled intros to the library. Check folder permissions and free space. Setup stopped.",
+    update_launch:
+      "Windows did not start the installer. Check Windows notifications or open the GitHub releases page.",
     unrecognized:
       "No SHA-256 match. You can manually import your own intro in the library.",
     changed:
@@ -270,6 +341,8 @@ export const en: Dictionary = {
     size: "Invalid file size. Bink: up to 2 GB; cover: up to 8 MB.",
     integrity: "Checksum mismatch. The file is corrupt or has changed.",
     duplicate: "This intro is already in your library.",
+    collection_large:
+      "This folder contains more than 1024 items. Choose a smaller folder.",
     running: "Close Apex Legends and wait for anti-cheat to exit.",
     busy: "Another operation is running. Please wait.",
     space: "Not enough free space for a safe operation.",

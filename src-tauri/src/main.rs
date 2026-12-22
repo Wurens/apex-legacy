@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod commands;
+mod update_dialog;
 use apex_legacy_core::config::Store;
 use tauri::Manager;
 
@@ -31,6 +32,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::snapshot,
+            commands::pack_tracker,
             commands::detect_games,
             commands::select_detected,
             commands::choose_game,
@@ -39,6 +41,8 @@ fn main() {
             commands::prepare_season,
             commands::download_season,
             commands::open_catalog_link,
+            commands::check_updates,
+            commands::download_update,
             commands::install_intro,
             commands::restore_backup,
             commands::verify_backup,

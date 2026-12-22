@@ -24,6 +24,31 @@ fn bink_without_terminal_offset_is_supported() {
     assert!(integrity::bink(&f.source).is_ok());
 }
 #[test]
+fn legacy_settings_enable_update_checks_and_preserve_opt_out() {
+    let f = Fixture::new();
+    let path = f.store.root.join("settings.json");
+    let mut legacy: serde_json::Value = storage::read_json(&path).unwrap();
+    legacy.as_object_mut().unwrap().remove("check_updates");
+    storage::atomic_json(&path, &legacy).unwrap();
+    let mut settings = f.store.settings().unwrap();
+    assert!(settings.check_updates);
+    settings.check_updates = false;
+    f.store.save_settings(&settings).unwrap();
+    assert!(
+        !Store::open(&f.store.root)
+            .unwrap()
+            .settings()
+            .unwrap()
+            .check_updates
+    );
+    assert_eq!(
+        apex_legacy_core::catalog::link("releases").unwrap(),
+        "https://github.com/Wurens/apex-legacy/releases"
+    );
+    assert!(apex_legacy_core::catalog::link("releases/other").is_err());
+}
+
+#[test]
 fn favorites_upgrade_old_settings_and_preserve_distinct_variants_without_writing_media() {
     let f = Fixture::new();
     let path = f.store.root.join("settings.json");
@@ -634,6 +659,52 @@ fn bundled_install_refuses_substitution_and_never_uses_an_arbitrary_path() {
     assert!(backup::list(&f.store).unwrap().is_empty());
     assert!(!f.store.pending());
 }
+#[test]
+#[ignore = "requires a locally prepared offline-intros pack"]
+fn supplied_collection_import_round_trip() {
+    let f = Fixture::new();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../offline-intros")
+        .canonicalize()
+        .unwrap();
+    let collection = f.root.join("Коллекция");
+    let catalog: serde_json::Value =
+        serde_json::from_str(include_str!("../src/seasons.json")).unwrap();
+    let mut ids = Vec::new();
+    for row in catalog.as_array().unwrap() {
+        for variant in row["variants"].as_array().unwrap() {
+            let name = variant["file"].as_str().unwrap();
+            if source.join(name).is_file() {
+                let media = collection.join(name.trim_end_matches(".bik")).join("media");
+                fs::create_dir_all(&media).unwrap();
+                storage::copy_new(&source.join(name), &media.join("respawn.bik")).unwrap();
+                ids.push(variant["sha256"].as_str().unwrap());
+            }
+        }
+    }
+    assert!(!ids.is_empty());
+    for pass in 0..2 {
+        let report = apex_legacy_core::catalog::import_folder(&f.store, &collection).unwrap();
+        assert_eq!(report.len(), ids.len());
+        for item in serde_json::to_value(report).unwrap().as_array().unwrap() {
+            if pass == 0 {
+                assert!(item["error"].is_null());
+                assert!(item["title"].is_string());
+            } else {
+                assert_eq!(item["error"]["code"], "duplicate");
+            }
+        }
+    }
+    let reopened = Store::open(&f.store.root).unwrap();
+    assert_eq!(library::list(&reopened).unwrap().len(), ids.len());
+    for id in &ids {
+        integrity::verify(&library::file(&reopened, id).unwrap(), id).unwrap();
+    }
+    assert_eq!(fs::read(f.target()).unwrap(), bink_bytes(1));
+    assert!(backup::list(&reopened).unwrap().is_empty());
+    println!("Verified {} nested imports and repeat imports", ids.len());
+}
+
 #[test]
 #[ignore = "requires a locally prepared offline-intros pack"]
 fn supplied_pack_round_trip() {
